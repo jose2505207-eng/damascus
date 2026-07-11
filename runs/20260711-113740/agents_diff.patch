@@ -1,0 +1,23 @@
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,3 +1,4 @@
++-----
+ -----
+ # AGENTS.md — rules for the builder
+ 
+@@ -19,7 +20,15 @@
+ - Do not add extra dependencies; the standard library is enough.
+ - Ensure the code is valid Python syntax.  A common error is forgetting to define a module when the prompt asks for one.
+ - When a file is provided as context (e.g., `solution.py` contains an INCORRECT function), replace the *entire* file content, do not attempt to modify it in place.
++- If the prompt asks for a command-line interface (CLI), use `argparse` to handle arguments.
++- If the prompt specifies input/output formats (e.g., JSON, CSV), strictly adhere to those formats. Use the `json` or `csv` modules as appropriate.
++- Pay close attention to edge cases and error handling.  Consider what might happen with invalid or unexpected input.
++- If the prompt asks for a class, ensure all methods have `self` as the first argument.
++- When a prompt asks to implement a function, ensure the function returns a value, even if it's `None`.
++- If the prompt provides example input and output, use these examples to guide your implementation and to test your solution.
++- Do not include any comments or docstrings unless explicitly requested by the prompt.
+ 
+ <!-- The improver appends task-specific rules below this line. -->
+ 
+ -----
++-----

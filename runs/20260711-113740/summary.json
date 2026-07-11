@@ -1,0 +1,157 @@
+{
+  "run_id": "20260711-113740",
+  "timestamp": "2026-07-11T11:38:34.571043+00:00",
+  "cycle": 2,
+  "model": "unsloth/gemma-3-27b-it",
+  "mock": false,
+  "agents_md_snapshot": "AGENTS.md",
+  "num_tasks": 15,
+  "num_passed": 14,
+  "pass_rate": 0.9333333333333333,
+  "results": [
+    {
+      "task_id": "01_reverse_words",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "duration_s": 2.164,
+      "error": null,
+      "transcript": "transcripts/01_reverse_words.json"
+    },
+    {
+      "task_id": "02_clamp",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "duration_s": 1.975,
+      "error": null,
+      "transcript": "transcripts/02_clamp.json"
+    },
+    {
+      "task_id": "03_parse_kv",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "duration_s": 4.544,
+      "error": null,
+      "transcript": "transcripts/03_parse_kv.json"
+    },
+    {
+      "task_id": "04_run_length_encode",
+      "passed": true,
+      "tests_passed": 6,
+      "tests_total": 6,
+      "duration_s": 3.288,
+      "error": null,
+      "transcript": "transcripts/04_run_length_encode.json"
+    },
+    {
+      "task_id": "05_refactor_median",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "duration_s": 3.219,
+      "error": null,
+      "transcript": "transcripts/05_refactor_median.json"
+    },
+    {
+      "task_id": "06_csv_column_sum",
+      "passed": true,
+      "tests_passed": 6,
+      "tests_total": 6,
+      "duration_s": 5.021,
+      "error": null,
+      "transcript": "transcripts/06_csv_column_sum.json"
+    },
+    {
+      "task_id": "07_is_palindrome",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "duration_s": 1.883,
+      "error": null,
+      "transcript": "transcripts/07_is_palindrome.json"
+    },
+    {
+      "task_id": "08_chunk_list",
+      "passed": true,
+      "tests_passed": 6,
+      "tests_total": 6,
+      "duration_s": 2.643,
+      "error": null,
+      "transcript": "transcripts/08_chunk_list.json"
+    },
+    {
+      "task_id": "09_refactor_title_case",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "duration_s": 2.409,
+      "error": null,
+      "transcript": "transcripts/09_refactor_title_case.json"
+    },
+    {
+      "task_id": "10_parse_log_levels",
+      "passed": true,
+      "tests_passed": 6,
+      "tests_total": 6,
+      "duration_s": 4.058,
+      "error": null,
+      "transcript": "transcripts/10_parse_log_levels.json"
+    },
+    {
+      "task_id": "11_flatten",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "duration_s": 2.055,
+      "error": null,
+      "transcript": "transcripts/11_flatten.json"
+    },
+    {
+      "task_id": "12_roman_to_int",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "duration_s": 5.057,
+      "error": null,
+      "transcript": "transcripts/12_roman_to_int.json"
+    },
+    {
+      "task_id": "13_refactor_dedupe",
+      "passed": false,
+      "tests_passed": 0,
+      "tests_total": 1,
+      "duration_s": 2.193,
+      "error": null,
+      "transcript": "transcripts/13_refactor_dedupe.json"
+    },
+    {
+      "task_id": "14_word_frequency",
+      "passed": true,
+      "tests_passed": 7,
+      "tests_total": 7,
+      "duration_s": 7.116,
+      "error": null,
+      "transcript": "transcripts/14_word_frequency.json"
+    },
+    {
+      "task_id": "15_edit_distance",
+      "passed": true,
+      "tests_passed": 8,
+      "tests_total": 8,
+      "duration_s": 6.039,
+      "error": null,
+      "transcript": "transcripts/15_edit_distance.json"
+    }
+  ],
+  "improver": {
+    "applied": true,
+    "accepted": false,
+    "reason": "pass_rate 1.00 -> 0.93 (rejected, reverted)",
+    "prev_pass_rate": 1.0,
+    "new_pass_rate": 0.9333333333333333,
+    "diff": "agents_diff.patch"
+  },
+  "schema_version": 1
+}
