@@ -97,14 +97,18 @@ def test_read_ledger_missing_file(tmp_path):
 # --------------------------------------------------------------------------- #
 # Backfill from the real committed runs/
 # --------------------------------------------------------------------------- #
+# Pinned by id so locally generated runs (e.g. a judge running
+# `make mock-loop`) can never change what these tests see.
+CANONICAL_RUN_IDS = ("20260711-113436", "20260711-113607", "20260711-113740")
+
+
 def _copy_real_runs(tmp_path) -> str:
-    """Copy the committed run artifacts (no ledger) into a tmp runs dir."""
+    """Copy the canonical committed run artifacts (no ledger) into a tmp runs dir."""
     runs_dir = tmp_path / "runs"
     runs_dir.mkdir()
-    for run in sorted(REAL_RUNS.iterdir()):
-        if not run.is_dir():
-            continue
-        dest = runs_dir / run.name
+    for run_id in CANONICAL_RUN_IDS:
+        run = REAL_RUNS / run_id
+        dest = runs_dir / run_id
         dest.mkdir()
         shutil.copy(run / "summary.json", dest / "summary.json")
         patch = run / "agents_diff.patch"

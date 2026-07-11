@@ -13,11 +13,34 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 REAL_RUNS = str(REPO_ROOT / "runs")
 TEMPLATE = str(REPO_ROOT / "dashboard" / "template.html")
 
+# The three canonical committed runs these tests assert against. Pinned by id
+# so locally generated runs (e.g. a judge running `make mock-loop`) can never
+# change what the tests see.
+CANONICAL_RUN_IDS = ("20260711-113436", "20260711-113607", "20260711-113740")
+
+
+def _copy_canonical_runs(tmp_path) -> str:
+    """Copy only the canonical committed runs (no ledger) into a tmp runs dir."""
+    import shutil
+
+    runs_dir = tmp_path / "runs"
+    runs_dir.mkdir()
+    for run_id in CANONICAL_RUN_IDS:
+        src = Path(REAL_RUNS) / run_id
+        dest = runs_dir / run_id
+        dest.mkdir()
+        shutil.copy(src / "summary.json", dest / "summary.json")
+        patch = src / "agents_diff.patch"
+        if patch.exists():
+            shutil.copy(patch, dest / "agents_diff.patch")
+    return str(runs_dir)
+
 
 @pytest.fixture()
 def built(tmp_path):
+    runs_dir = _copy_canonical_runs(tmp_path)
     out = tmp_path / "index.html"
-    data = dashboard_build.build(REAL_RUNS, TEMPLATE, str(out))
+    data = dashboard_build.build(runs_dir, TEMPLATE, str(out))
     return data, out.read_text(encoding="utf-8")
 
 
@@ -144,23 +167,12 @@ def test_empty_runs_dir_errors(tmp_path):
 
 
 def test_write_ledger_flag(tmp_path):
-    import shutil
-
-    runs_dir = tmp_path / "runs"
-    runs_dir.mkdir()
-    for run in sorted(Path(REAL_RUNS).iterdir()):
-        if not run.is_dir():
-            continue
-        dest = runs_dir / run.name
-        dest.mkdir()
-        shutil.copy(run / "summary.json", dest / "summary.json")
-        patch = run / "agents_diff.patch"
-        if patch.exists():
-            shutil.copy(patch, dest / "agents_diff.patch")
+    runs_dir = _copy_canonical_runs(tmp_path)
 
     out = tmp_path / "index.html"
-    data = dashboard_build.build(str(runs_dir), TEMPLATE, str(out), write_ledger=True)
-    assert (runs_dir / "ledger.jsonl").exists()
-    lines = (runs_dir / "ledger.jsonl").read_text(encoding="utf-8").splitlines()
+    data = dashboard_build.build(runs_dir, TEMPLATE, str(out), write_ledger=True)
+    ledger_path = Path(runs_dir) / "ledger.jsonl"
+    assert ledger_path.exists()
+    lines = ledger_path.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 2
     assert len(data["ledger"]) == 2
