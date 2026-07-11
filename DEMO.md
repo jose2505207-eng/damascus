@@ -41,23 +41,46 @@ ls -t runs/*/agents_diff.patch | head -1 | xargs cat
 Point out that the diff touches **only `AGENTS.md`** — a new task-specific rule
 appended below the seed rules. This is the entire "learning" surface: the
 improver changes the *instructions*, never the code and never the tests.
-(The same diff is viewable in the dashboard's diff viewer in the next step.)
+(The same change appears in the dashboard's **kernel ledger** in the next step.)
 
 ---
 
-## 3. Show the rising pass-rate chart (~1.5 min)
+## 3. The forge dashboard (~1.5 min)
 
 ```bash
-make dashboard        # streamlit run dashboard/app.py
+make dashboard        # builds dashboard/index.html from runs/
 ```
 
-In the browser:
+Open `dashboard/index.html` in a browser (straight from disk — it's static):
 
 - **Pass-rate chart** — an upward line across run 1 → run 2 → run 3. Call out
   **run 3's numbers**: the same 15 frozen tasks, more of them green, purely
   because the rules got better.
-- **Task matrix** — red cells turning green run-over-run.
-- **Diff viewer** — the `AGENTS.md` change from step 2, in context.
+- **Per-task grid** — red cells turning green run-over-run. Every cell is real
+  data from `runs/*/summary.json`.
+- **Kernel ledger** — each `AGENTS.md` revision with the rule diff, the reason,
+  and the pass rate before → after. **Rejected proposals are displayed as
+  prominently as accepted ones.**
+
+---
+
+## 3b. Drive it from Claude over MCP (~1 min, the wow beat)
+
+With the server registered (`claude mcp add damascus -- python3 -m damascus_mcp`),
+ask Claude:
+
+> "Run one Damascus improvement cycle in mock mode, then tell me what rule the
+> improver added and whether the eval gate accepted it."
+
+Claude calls `damascus_improve(cycles=1, mock=True)`, reads the returned ledger
+entry, and explains the accepted/rejected decision. Then:
+
+```bash
+make dashboard   # refresh — the new run and ledger entry appear in the forge
+```
+
+**"I just asked Claude to improve Damascus, and the forge shows what it
+learned."** The agent factory is itself a tool other agents can wield.
 
 ---
 
@@ -67,14 +90,14 @@ This is the part judges should remember:
 
 - **Pytest is the only judge.** No LLM ever grades output — grading is a pytest
   exit code. There is no self-scoring anywhere in the loop.
-- **The eval gate is real.** If any run has a `runs/*/summary.json` with the
-  improver marked `accepted: false`, open it (or the dashboard's run detail):
-  that candidate **lowered** the pass rate, so the loop **reverted `AGENTS.md`
-  to the previous snapshot and logged the rejection**. Improvement is only kept
-  when the numbers agree.
+- **The eval gate is real.** The committed `runs/` include a **real rejection**
+  from the MI300X run: the cycle-2 rules proposal dropped the pass rate from
+  1.00 to 0.93, so the loop **reverted `AGENTS.md` and logged the rejection** —
+  see the red `v3 — Rejected · Reverted` entry in the dashboard's kernel
+  ledger, or:
 
 ```bash
-grep -l '"accepted": false' runs/*/summary.json | head -1   # a rejected candidate, if any
+grep '"accepted": false' runs/ledger.jsonl     # the rejected v3 proposal
 ```
 
 Close on the tagline: *Damascus steel gets stronger every time it's forged. So

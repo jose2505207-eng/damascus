@@ -6,7 +6,7 @@ VENV ?= .venv
 BIN := $(VENV)/bin
 N ?= 3
 
-.PHONY: setup mock-loop loop dashboard results check-tasks test clean
+.PHONY: setup mock-loop loop dashboard results check-tasks test mcp clean
 
 ## setup: create a virtualenv and install dependencies
 setup:
@@ -23,9 +23,14 @@ mock-loop:
 loop:
 	./loop.sh $(N)
 
-## dashboard: launch the Streamlit dashboard over runs/
+## dashboard: build the static forge dashboard from runs/ (open dashboard/index.html)
 dashboard:
-	streamlit run dashboard/app.py
+	$(PY) -m damascus.dashboard_build --runs runs --template dashboard/template.html --out dashboard/index.html
+	@echo "Open dashboard/index.html in a browser (works from file://)."
+
+## mcp: start the MCP server on stdio (for Claude Code / Claude Desktop)
+mcp:
+	$(PY) -m damascus_mcp
 
 ## results: regenerate the README results table from runs/ artifacts
 results:
