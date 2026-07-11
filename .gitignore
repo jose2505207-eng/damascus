@@ -1,0 +1,12 @@
+# Seeded in phase 0; finalized by the PACK subagent.
+# NOTE: runs/ is intentionally NOT ignored — judges must see real artifacts.
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+*.egg-info/
+# never commit secrets
+.env
+*.key
