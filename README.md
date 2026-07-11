@@ -37,7 +37,7 @@ flowchart LR
 ```bash
 make setup       # create .venv and install requirements
 make mock-loop   # == MOCK_MODEL=1 ./loop.sh 3  — runs 3 cycles fully offline
-make dashboard   # build dashboard/index.html from runs/ — open it in a browser
+make dashboard   # build dashboard/index.html from runs/ — open it in a browser (see 'Viewing the dashboard')
 ```
 
 Mock mode uses deterministic fixtures instead of a model, so it needs **no GPU
@@ -87,6 +87,30 @@ page (open it straight from disk; no server, no fetch) generated entirely from
 
 The committed `dashboard/index.html` was built from the committed real runs —
 regenerate it any time with `make dashboard`.
+
+### Viewing the dashboard
+
+- **Local machine** — just open `dashboard/index.html` in any browser. The data
+  is fully inlined (no server, no fetch, works from `file://`).
+
+- **Headless/remote box** (e.g. the MI300X droplet):
+
+  ```bash
+  python3 -m http.server 8000 --directory dashboard
+  ```
+
+  then open `http://<machine-ip>:8000`. Note: the hosting provider's firewall
+  must allow the port.
+
+- **Hosted (GitHub Pages)** — the committed `dashboard/index.html` is built
+  from the committed real runs, so it can be served directly from the repo:
+  repo **Settings → Pages → Deploy from a branch → `main`**. If Pages requires
+  serving from `/` or `/docs`, copy `dashboard/index.html` to
+  `docs/index.html` and commit it.
+
+- **Hosted (Vercel/Netlify/any static host)** — deploy the `dashboard/`
+  directory as a static site: zero config, no build command, output dir is
+  `dashboard/`.
 
 ## MCP server
 

@@ -51,7 +51,8 @@ improver changes the *instructions*, never the code and never the tests.
 make dashboard        # builds dashboard/index.html from runs/
 ```
 
-Open `dashboard/index.html` in a browser (straight from disk — it's static):
+Open `dashboard/index.html` in a browser (straight from disk — it's static;
+for remote/hosted options see "Viewing the dashboard" in [README.md](README.md)):
 
 - **Pass-rate chart** — an upward line across run 1 → run 2 → run 3. Call out
   **run 3's numbers**: the same 15 frozen tasks, more of them green, purely
