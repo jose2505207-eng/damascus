@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "split-once",
+  "gotcha": "split on first '=' only; values may contain '='"
+}

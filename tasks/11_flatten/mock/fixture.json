@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "no-flatten-strings",
+  "gotcha": "none \u2014 descend only into list; strings/tuples stay whole"
+}

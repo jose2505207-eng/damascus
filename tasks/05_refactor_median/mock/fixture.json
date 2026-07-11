@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "even-length-average",
+  "gotcha": "even-length median averages the two middle values"
+}

@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "crlf-normalize",
+  "gotcha": "strip trailing \\r from CRLF files and treat empty cells as 0"
+}

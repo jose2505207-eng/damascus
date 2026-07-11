@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "collapse-whitespace",
+  "gotcha": "runs of whitespace must collapse; split() not split(' ')"
+}

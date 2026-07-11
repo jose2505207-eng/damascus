@@ -1,0 +1,6 @@
+# Damascus runtime dependencies.
+# Minimal on purpose: these are the only third-party packages the code imports.
+openai>=1.40      # OpenAI-compatible client for the vLLM/Gemma endpoint
+pytest>=8         # the ONLY judge of builder output
+streamlit>=1.36   # dashboard/app.py — pass-rate chart, matrix, diff viewer
+pandas>=2.0       # tabular handling behind the dashboard + results table

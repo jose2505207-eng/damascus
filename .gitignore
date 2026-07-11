@@ -1,12 +1,20 @@
-# Seeded in phase 0; finalized by the PACK subagent.
-# NOTE: runs/ is intentionally NOT ignored — judges must see real artifacts.
+# Python virtualenvs
 .venv/
 venv/
+
+# Python caches and build artifacts
 __pycache__/
 *.pyc
 .pytest_cache/
-.DS_Store
 *.egg-info/
-# never commit secrets
+
+# OS cruft
+.DS_Store
+
+# Secrets — never commit
 .env
 *.key
+
+# NOTE: runs/ is intentionally NOT ignored.
+# The generated benchmark artifacts under runs/ are the evidence judges inspect
+# (summary.json, snapshotted AGENTS.md, transcripts). They must be committed.

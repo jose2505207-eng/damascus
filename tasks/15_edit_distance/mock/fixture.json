@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "levenshtein-dp",
+  "gotcha": "Hamming-style position diff is wrong under insertions; needs full DP"
+}

@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "alnum-only",
+  "gotcha": "none \u2014 filtering to alnum + lower is a standard pattern"
+}

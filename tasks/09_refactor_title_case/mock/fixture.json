@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "capitalize-word",
+  "gotcha": "apostrophes don't split words; str.title() mishandles them"
+}

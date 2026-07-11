@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "preserve-order",
+  "gotcha": "keep first-occurrence order; set()/sorted() destroys it"
+}

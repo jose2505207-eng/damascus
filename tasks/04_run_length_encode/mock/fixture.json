@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "always-count",
+  "gotcha": "emit the count even for runs of length 1"
+}

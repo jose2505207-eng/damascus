@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "remainder-chunk",
+  "gotcha": "the final short chunk must be included when len isn't a multiple of size"
+}

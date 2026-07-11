@@ -1,0 +1,4 @@
+{
+  "hint_keyword": "known-levels-only",
+  "gotcha": "unknown levels must not appear in the output dict"
+}
