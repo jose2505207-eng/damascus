@@ -1,0 +1,42 @@
+<evaluation>
+  <qa_pair>
+    <question>What was the pass rate of the baseline benchmark run (cycle 0, run 20260711-113436)?</question>
+    <answer>0.93 (14 of 15 tasks passed; pass_rate 0.9333)</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which task failed in the baseline run 20260711-113436?</question>
+    <answer>09_refactor_title_case</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>How many tasks does the Damascus benchmark contain per run?</question>
+    <answer>15</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which improvement cycle was rejected by the eval gate, and why?</question>
+    <answer>Cycle 2 (run 20260711-113740): the pass rate dropped from 1.00 to 0.93, so the AGENTS.md change was rejected and reverted.</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What pass rate did the accepted cycle-1 run 20260711-113607 achieve?</question>
+    <answer>1.0 (15 of 15 tasks passed)</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which task failed in the rejected cycle-2 run 20260711-113740?</question>
+    <answer>13_refactor_dedupe</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What model produced the three committed runs, and were they mock or real?</question>
+    <answer>unsloth/gemma-3-27b-it, real mode (mock: false) for all three runs.</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>According to the ledger, which AGENTS.md version was the accepted proposal and which was the rejected one?</question>
+    <answer>Version 2 was accepted (run 20260711-113607, 0.93 -> 1.00); version 3 was rejected (run 20260711-113740, 1.00 -> 0.93). Version 1 is the seed rules used by the baseline.</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Why did task 09_refactor_title_case fail in the baseline run?</question>
+    <answer>The extracted solution was not valid Python: line 1 of solution.py read "module solution", causing a SyntaxError during test collection (0 of 1 tests passed).</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Name a rule the accepted cycle-1 proposal added to AGENTS.md (visible in the diff between runs 20260711-113436 and 20260711-113607).</question>
+    <answer>It added "Ensure the code is valid Python syntax. A common error is forgetting to define a module when the prompt asks for one." (and a rule to replace the entire file content when a context file like solution.py contains an incorrect function).</answer>
+  </qa_pair>
+</evaluation>
