@@ -218,7 +218,14 @@ def test_unknown_run_id_error_lists_recent_ids():
     assert result.isError
     msg = _text(result)
     assert "not-a-run" in msg
-    for rid in (BASELINE, ACCEPTED, REJECTED):
+    # The error must list up to 5 of the MOST RECENT valid run ids. Locally
+    # generated runs (make mock-loop) can displace the committed ones, so
+    # assert against whatever runs/ currently holds, not pinned ids.
+    all_runs = sorted(
+        (p.name for p in RUNS_DIR.iterdir() if (p / "summary.json").is_file()),
+        reverse=True,
+    )
+    for rid in all_runs[:5]:
         assert rid in msg
 
 
