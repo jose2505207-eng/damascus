@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Damascus — Kernel Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --forge-black:#15171B;
+    --steel-plate:#1E2128;
+    --steel-plate-raised:#252932;
+    --iron-line:#333844;
+    --iron-line-soft:#282C35;
+    --damask-silver:#D6D9DD;
+    --muted-steel:#7C8592;
+    --ember:#FF7A45;
+    --ember-dim: rgba(255,122,69,0.14);
+    --pass-green:#4FAF83;
+    --pass-green-dim: rgba(79,175,131,0.12);
+    --reject-red:#E5555C;
+    --reject-red-dim: rgba(229,85,92,0.12);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--forge-black);
+    color:var(--damask-silver);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+  .serif{ font-family:'Fraunces',serif; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px;
+    border-bottom:1px solid var(--iron-line);
+    background:linear-gradient(180deg, #191C22 0%, #16181D 100%);
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{
+    width:30px; height:30px; border-radius:4px;
+    background:linear-gradient(135deg, var(--ember) 0%, #B84A22 100%);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces',serif; font-weight:700; font-size:16px; color:#15171B;
+    box-shadow: 0 0 18px rgba(255,122,69,0.25);
+  }
+  .brand-name{ font-family:'Fraunces',serif; font-weight:600; font-size:18px; letter-spacing:0.3px; }
+  .brand-name span{ color:var(--muted-steel); font-family:'JetBrains Mono',monospace; font-weight:400; font-size:12px; margin-left:8px; }
+
+  .status-cluster{ display:flex; align-items:center; gap:26px; }
+  .status-item{ display:flex; flex-direction:column; gap:2px; align-items:flex-end; }
+  .status-label{ font-size:10px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted-steel); }
+  .status-value{ font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:600; }
+  .live-dot{
+    width:7px; height:7px; border-radius:50%; background:var(--pass-green);
+    box-shadow:0 0 8px var(--pass-green); display:inline-block; margin-right:6px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+  /* ---------- Layout ---------- */
+  .shell{
+    display:grid;
+    grid-template-columns: 220px 1fr 360px;
+    gap:0;
+    min-height:calc(100vh - 65px);
+  }
+  .panel{ border-right:1px solid var(--iron-line); padding:20px 16px; }
+  .panel:last-child{ border-right:none; }
+  .panel-title{
+    font-size:11px; text-transform:uppercase; letter-spacing:1.4px;
+    color:var(--muted-steel); margin-bottom:16px; font-weight:600;
+  }
+
+  /* ---------- Process list ---------- */
+  .process-list{ display:flex; flex-direction:column; gap:4px; }
+  .process-item{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:9px 10px; border-radius:6px; cursor:pointer;
+    font-family:'JetBrains Mono',monospace; font-size:12.5px;
+    color:var(--muted-steel);
+    transition: background 0.15s;
+  }
+  .process-item:hover{ background:var(--steel-plate-raised); }
+  .process-item.active{
+    background:var(--ember-dim); color:var(--damask-silver);
+    border:1px solid rgba(255,122,69,0.35);
+  }
+  .process-item .rate{ font-weight:600; }
+  .process-item.active .rate{ color:var(--ember); }
+  .proc-status{ width:6px; height:6px; border-radius:50%; margin-right:8px; display:inline-block; }
+  .proc-status.pass{ background:var(--pass-green); }
+  .proc-status.reject{ background:var(--reject-red); }
+  .proc-status.running{ background:var(--ember); box-shadow:0 0 6px var(--ember); }
+
+  /* ---------- Metrics panel ---------- */
+  .metric-row{ display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-bottom:20px; }
+  .metric-card{
+    background:var(--steel-plate); border:1px solid var(--iron-line-soft);
+    border-radius:8px; padding:14px 16px;
+  }
+  .metric-card .label{ font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--muted-steel); margin-bottom:8px; }
+  .metric-card .value{ font-family:'Fraunces',serif; font-size:26px; font-weight:600; }
+  .metric-card .delta{ font-family:'JetBrains Mono',monospace; font-size:11.5px; margin-top:4px; }
+  .delta.up{ color:var(--pass-green); }
+  .delta.flat{ color:var(--muted-steel); }
+
+  .chart-block{
+    background:var(--steel-plate); border:1px solid var(--iron-line-soft);
+    border-radius:8px; padding:18px; margin-bottom:20px;
+  }
+  .chart-block h3{ font-family:'Fraunces',serif; font-size:15px; font-weight:600; margin-bottom:14px; }
+  .chart-wrap{ height:220px; }
+
+  /* Heatmap */
+  .heatmap-legend{ display:flex; gap:14px; margin-bottom:12px; font-size:11px; color:var(--muted-steel); align-items:center; }
+  .legend-swatch{ width:10px; height:10px; border-radius:2px; display:inline-block; margin-right:5px; vertical-align:middle; }
+  .heatgrid{
+    display:grid; grid-template-columns: 110px repeat(8, 1fr); gap:4px; align-items:center;
+  }
+  .heat-task-label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted-steel);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .heat-col-label{
+    font-family:'JetBrains Mono',monospace; font-size:9.5px; color:var(--muted-steel);
+    text-align:center;
+  }
+  .heat-cell{
+    width:100%; aspect-ratio:1.3; border-radius:3px;
+  }
+  .heat-cell.pass{ background:var(--pass-green); opacity:0.85; }
+  .heat-cell.fail{ background:var(--reject-red); opacity:0.55; }
+  .heat-cell.blank{ background:var(--iron-line-soft); }
+
+  /* ---------- Kernel Ledger (signature element) ---------- */
+  .ledger-entry{
+    border-left:2px solid var(--iron-line);
+    padding:0 0 20px 16px; margin-left:6px; position:relative;
+  }
+  .ledger-entry::before{
+    content:''; position:absolute; left:-5px; top:2px;
+    width:8px; height:8px; border-radius:50%; background:var(--iron-line);
+  }
+  .ledger-entry.accepted::before{ background:var(--pass-green); box-shadow:0 0 6px var(--pass-green); }
+  .ledger-entry.rejected::before{ background:var(--reject-red); }
+
+  .ledger-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .ledger-version{ font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600; color:var(--damask-silver); }
+  .stamp{
+    font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:700;
+    letter-spacing:0.8px; padding:2px 7px; border-radius:3px; text-transform:uppercase;
+  }
+  .stamp.accepted{ background:var(--pass-green-dim); color:var(--pass-green); border:1px solid rgba(79,175,131,0.4); }
+  .stamp.rejected{ background:var(--reject-red-dim); color:var(--reject-red); border:1px solid rgba(229,85,92,0.4); }
+
+  .ledger-reason{ font-size:12px; color:var(--muted-steel); margin-bottom:8px; line-height:1.5; }
+  .diff-block{
+    background:var(--forge-black); border:1px solid var(--iron-line-soft);
+    border-radius:6px; padding:10px 12px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.7;
+  }
+  .diff-add{ color:var(--pass-green); }
+  .diff-add::before{ content:'+ '; opacity:0.6; }
+  .diff-remove{ color:var(--reject-red); text-decoration: line-through; opacity:0.7; }
+  .diff-remove::before{ content:'- '; opacity:0.6; }
+  .ledger-rate{ font-family:'JetBrains Mono',monospace; font-size:11px; margin-top:8px; color:var(--muted-steel); }
+  .ledger-rate b{ color:var(--damask-silver); }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-thumb{ background:var(--iron-line); border-radius:4px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+
+  .ledger-scroll{ max-height:78vh; overflow-y:auto; padding-right:6px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">D</div>
+    <div class="brand-name">DAMASCUS <span>self-improving agent kernel</span></div>
+  </div>
+  <div class="status-cluster">
+    <div class="status-item">
+      <div class="status-label">Kernel</div>
+      <div class="status-value mono" id="tbKernel">—</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Status</div>
+      <div class="status-value mono"><span class="live-dot"></span>RUNNING</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Pass rate</div>
+      <div class="status-value mono" style="color:var(--ember);" id="tbRate">—</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Model</div>
+      <div class="status-value mono" id="tbModel">—</div>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- PROCESS LIST -->
+  <div class="panel">
+    <div class="panel-title">Processes</div>
+    <div class="process-list" id="processList"></div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="panel">
+    <div class="panel-title">Metrics</div>
+
+    <div class="metric-row">
+      <div class="metric-card">
+        <div class="label">Pass rate</div>
+        <div class="value" id="mPassRate">—</div>
+        <div class="delta flat" id="mPassDelta"></div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Tasks passing</div>
+        <div class="value" id="mTasks">—</div>
+        <div class="delta flat" id="mTasksDelta"></div>
+      </div>
+      <div class="metric-card">
+        <div class="label">Rules revisions</div>
+        <div class="value" id="mRevisions">—</div>
+        <div class="delta flat" id="mRevisionsNote"></div>
+      </div>
+    </div>
+
+    <div class="chart-block">
+      <h3>Pass rate across runs</h3>
+      <div class="chart-wrap"><canvas id="passRateChart"></canvas></div>
+    </div>
+
+    <div class="chart-block">
+      <div class="heatmap-legend">
+        <span><span class="legend-swatch" style="background:var(--pass-green)"></span>pass</span>
+        <span><span class="legend-swatch" style="background:var(--reject-red); opacity:0.55;"></span>fail</span>
+      </div>
+      <h3 style="margin-top:-6px;">Per-task result grid</h3>
+      <div id="heatgrid" class="heatgrid" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- KERNEL LEDGER -->
+  <div class="panel">
+    <div class="panel-title">Kernel ledger — what changed, and why</div>
+    <div class="ledger-scroll" id="ledger"></div>
+  </div>
+
+</div>
+
+<script>
+// ---------------- Real data (injected by damascus.dashboard_build) ----------------
+/*__DAMASCUS_DATA__*/
+
+const esc = s => String(s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+const runs = DATA.runs;
+const tasks = DATA.tasks;
+const grid = DATA.grid;
+const ledger = DATA.ledger;
+const meta = DATA.meta;
+
+// ---------------- Top bar ----------------
+document.getElementById('tbKernel').textContent = 'AGENTS.md ' + meta.kernelVersion;
+document.getElementById('tbRate').textContent = meta.currentRate + '%';
+document.getElementById('tbModel').textContent = meta.model + ' · MI300X';
+
+// ---------------- Metric cards ----------------
+document.getElementById('mPassRate').textContent = meta.currentRate + '%';
+const passDelta = meta.currentRate - meta.baselineRate;
+const mPassDelta = document.getElementById('mPassDelta');
+mPassDelta.className = 'delta ' + (passDelta > 0 ? 'up' : 'flat');
+mPassDelta.textContent = (passDelta > 0 ? '▲ +' : '') + passDelta + 'pp since run 1';
+
+document.getElementById('mTasks').textContent = meta.tasksPassing;
+const firstPassing = grid.reduce((n, row) => n + (row[0] ? 1 : 0), 0);
+const lastPassing = grid.reduce((n, row) => n + (row[row.length - 1] ? 1 : 0), 0);
+const taskDelta = lastPassing - firstPassing;
+const mTasksDelta = document.getElementById('mTasksDelta');
+mTasksDelta.className = 'delta ' + (taskDelta > 0 ? 'up' : 'flat');
+mTasksDelta.textContent = (taskDelta > 0 ? '▲ +' : '') + taskDelta + ' tasks';
+
+document.getElementById('mRevisions').textContent = meta.revisions;
+const nRejected = ledger.filter(e => e.status === 'rejected').length;
+document.getElementById('mRevisionsNote').textContent = nRejected + ' rejected & reverted';
+
+// ---------------- Process list ----------------
+const processList = document.getElementById('processList');
+const latestId = runs.length ? runs[runs.length - 1].id : -1;
+runs.slice().reverse().forEach(r => {
+  const div = document.createElement('div');
+  div.className = 'process-item' + (r.id === latestId ? ' active' : '');
+  div.innerHTML = `<span><span class="proc-status ${esc(r.status)}"></span>run ${esc(String(r.id).padStart(2, '0'))}</span><span class="rate">${esc(r.rate)}%</span>`;
+  processList.appendChild(div);
+});
+
+// ---------------- Pass rate chart ----------------
+const minRate = Math.min(...runs.map(r => r.rate));
+const yMin = Math.max(0, Math.floor((minRate - 10) / 10) * 10);
+new Chart(document.getElementById('passRateChart'), {
+  type: 'line',
+  data: {
+    labels: runs.map(r => 'run ' + r.id),
+    datasets: [{
+      data: runs.map(r => r.rate),
+      borderColor: '#FF7A45',
+      backgroundColor: 'rgba(255,122,69,0.08)',
+      fill: true,
+      tension: 0.35,
+      pointRadius: 4,
+      pointBackgroundColor: runs.map(r => r.status === 'reject' ? '#E5555C' : (r.status === 'running' ? '#FF7A45' : '#4FAF83')),
+      pointBorderColor: '#15171B',
+      pointBorderWidth: 2,
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{ display:false } },
+    scales:{
+      y:{ min:yMin, max:100, ticks:{ color:'#7C8592', font:{family:'JetBrains Mono', size:10}, callback:v=>v+'%' }, grid:{ color:'#282C35' } },
+      x:{ ticks:{ color:'#7C8592', font:{family:'JetBrains Mono', size:10} }, grid:{ display:false } }
+    }
+  }
+});
+
+// ---------------- Heatmap grid (real per-task results) ----------------
+const heatgrid = document.getElementById('heatgrid');
+heatgrid.style.gridTemplateColumns = `110px repeat(${runs.length}, 1fr)`;
+heatgrid.appendChild(document.createElement('div'));
+runs.forEach(r => {
+  const lbl = document.createElement('div');
+  lbl.className = 'heat-col-label';
+  lbl.textContent = 'r' + r.id;
+  heatgrid.appendChild(lbl);
+});
+tasks.forEach((task, ti) => {
+  const label = document.createElement('div');
+  label.className = 'heat-task-label';
+  label.textContent = task;
+  heatgrid.appendChild(label);
+
+  runs.forEach((r, ri) => {
+    const cell = document.createElement('div');
+    const passed = !!(grid[ti] && grid[ti][ri]);
+    cell.className = 'heat-cell ' + (passed ? 'pass' : 'fail');
+    heatgrid.appendChild(cell);
+  });
+});
+
+// ---------------- Kernel ledger ----------------
+const ledgerEl = document.getElementById('ledger');
+if (!ledger.length) {
+  const empty = document.createElement('div');
+  empty.style.cssText = 'color:var(--muted-steel); font-size:12px; padding:4px 2px;';
+  empty.textContent = 'No revisions yet — the ledger fills in as the improver proposes changes.';
+  ledgerEl.appendChild(empty);
+}
+ledger.forEach(entry => {
+  const div = document.createElement('div');
+  div.className = 'ledger-entry ' + (entry.status === 'accepted' ? 'accepted' : 'rejected');
+  const diffHtml = entry.diffs.map(d =>
+    `<div class="${d.t === 'add' ? 'diff-add' : 'diff-remove'}">${esc(d.text)}</div>`
+  ).join('');
+  div.innerHTML = `
+    <div class="ledger-head">
+      <span class="ledger-version">${esc(entry.version)} <span style="color:var(--muted-steel); font-weight:400;">— run ${esc(entry.run)}</span></span>
+      <span class="stamp ${entry.status === 'accepted' ? 'accepted' : 'rejected'}">${entry.status === 'accepted' ? 'Accepted' : 'Rejected · Reverted'}</span>
+    </div>
+    <div class="ledger-reason">${esc(entry.reason)}</div>
+    <div class="diff-block">${diffHtml}</div>
+    <div class="ledger-rate">${esc(entry.rateBefore)}% <span style="color:var(--muted-steel);">→</span> <b>${esc(entry.rateAfter)}%</b></div>
+  `;
+  ledgerEl.appendChild(div);
+});
+</script>
+
+</body>
+</html>

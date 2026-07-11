@@ -26,6 +26,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from damascus import ledger
 from damascus.schema import ImproverInfo, RunSummary
 
 LEARNED_HEADER = "## Task-specific rules (learned)"
@@ -267,6 +268,12 @@ def cmd_gate(args: argparse.Namespace) -> int:
         diff="agents_diff.patch",
     )
     Path(new_run, "summary.json").write_text(summary.to_json(), encoding="utf-8")
+
+    # Record the decision in the runs/ ledger (one JSONL line per proposal).
+    ledger.append_decision(
+        str(Path(new_run).parent), summary.run_id, accepted, reason,
+        prev_rate, new_rate, diff,
+    )
 
     if not accepted:
         # Revert AGENTS.md to the previous snapshot (through the guard).
