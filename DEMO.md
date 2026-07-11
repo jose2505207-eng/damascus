@@ -1,6 +1,7 @@
 # Damascus — 5-minute demo
 
-Everything below runs **offline** with `MOCK_MODEL=1` (no GPU, no network). The
+Everything below runs with `MOCK_MODEL=1` (no GPU; after the one-time
+`make setup`, which needs network for pip, the loop itself runs offline). The
 point of the demo is to *see the pass rate climb across runs* and to prove that
 **pytest is the only judge**.
 
@@ -51,8 +52,9 @@ improver changes the *instructions*, never the code and never the tests.
 make dashboard        # builds dashboard/index.html from runs/
 ```
 
-Open `dashboard/index.html` in a browser (straight from disk — it's static;
-for remote/hosted options see "Viewing the dashboard" in [README.md](README.md)):
+Open `dashboard/index.html` in a browser (straight from disk — run data is
+inlined; fonts/Chart.js come from CDN, so the chart needs network; for
+remote/hosted options see "Viewing the dashboard" in [README.md](README.md)):
 
 - **Pass-rate chart** — an upward line across run 1 → run 2 → run 3. Call out
   **run 3's numbers**: the same 15 frozen tasks, more of them green, purely
@@ -110,7 +112,7 @@ does this agent* — and it only counts the strength pytest can measure.
 
 ```bash
 export BASE_URL=http://localhost:8000/v1
-export MODEL=google/gemma-3-27b-it
+export MODEL=google/gemma-3-27b-it   # committed runs used the weight-equivalent unsloth/gemma-3-27b-it mirror (google repo is HF-gated)
 make loop N=3
 ```
 

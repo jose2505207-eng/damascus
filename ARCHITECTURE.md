@@ -16,8 +16,9 @@ lowers the pass rate is reverted and the rejection is logged).
    guard (`damascus/improver.py`), not merely by prompt.
 3. **Results are generated, never typed.** The README table is produced by
    `damascus/results.py` from `runs/` artifacts.
-4. **Everything runs offline** via `MOCK_MODEL=1` — deterministic, no network,
-   no GPU. Real mode swaps in the vLLM/Gemma endpoint; nothing else changes.
+4. **The loop runs offline** via `MOCK_MODEL=1` — deterministic, no network
+   (after one-time dependency install), no GPU. Real mode swaps in the
+   vLLM/Gemma endpoint; nothing else changes.
 
 ## File layout
 
@@ -90,7 +91,7 @@ OpenAI-compatible chat completions. Config via env:
 | var        | default                    | meaning                        |
 |------------|----------------------------|--------------------------------|
 | `BASE_URL` | `http://localhost:8000/v1` | vLLM OpenAI endpoint           |
-| `MODEL`    | `google/gemma-3-27b-it`    | model id (confirm via /models) |
+| `MODEL`    | `google/gemma-3-27b-it`    | model id (confirm via /models; committed runs used the weight-equivalent `unsloth/gemma-3-27b-it` mirror) |
 | `API_KEY`  | `EMPTY`                    | bearer token (redacted in logs)|
 | `MOCK_MODEL` | unset                    | `1` = deterministic offline    |
 
