@@ -11,6 +11,12 @@
 # Everything is deterministic and offline under MOCK_MODEL=1 (passed through).
 set -euo pipefail
 
+# Prefer the project virtualenv if present so `make setup && make mock-loop`
+# (and a bare `./loop.sh`) work without `source .venv/bin/activate`.
+if [[ -x ".venv/bin/python3" ]]; then
+  PATH="$PWD/.venv/bin:$PATH"
+fi
+
 N="${1:-3}"
 AGENTS="AGENTS.md"
 TASKS="tasks/"
