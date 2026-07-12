@@ -1,4 +1,5 @@
 {
   "hint_keyword": "split-once",
-  "gotcha": "split on first '=' only; values may contain '='"
+  "gotcha": "split on first '=' only; values may contain '='",
+  "regresses_on": ["coerce-all-inputs"]
 }

@@ -1,4 +1,5 @@
 {
-  "hint_keyword": "remainder-chunk",
-  "gotcha": "the final short chunk must be included when len isn't a multiple of size"
+  "hint_keyword": "coerce-all-inputs",
+  "gotcha": "defensively coerce every argument to its expected type up front, even when the spec does not ask for it",
+  "note": "Deliberately OVER-GENERAL rule. In mock mode it fixes this task but regresses 01/03/04/05 (see their regresses_on), so the eval gate rejects & reverts the cycle. See tasks/TASK_FORMAT.md."
 }

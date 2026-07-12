@@ -69,7 +69,7 @@ remote/hosted options see "Viewing the dashboard" in [README.md](README.md)):
 
 ## 3b. Drive it from Claude over MCP (~1 min, the wow beat)
 
-With the server registered (`claude mcp add damascus -- python3 -m damascus_mcp`),
+With the server registered (`claude mcp add damascus -- .venv/bin/python -m damascus_mcp`),
 ask Claude:
 
 > "Run one Damascus improvement cycle in mock mode, then tell me what rule the

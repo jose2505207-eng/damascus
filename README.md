@@ -50,7 +50,7 @@ You can also invoke the loop directly: `./loop.sh 3`.
 ```bash
 docker build -t damascus .        # needs network (pip install into the image)
 docker run --rm damascus          # default CMD: the 3-cycle offline mock loop
-docker run --rm damascus make test   # run the 59-test harness suite
+docker run --rm damascus make test   # run the 60-test harness suite
 ```
 
 `docker run` needs no GPU and no network — `MOCK_MODEL=1` is baked into the
@@ -140,18 +140,21 @@ Damascus is operable from any MCP client (Claude Code, Claude Desktop): run
 benchmarks, trigger improvement cycles, and read every artifact over the
 Model Context Protocol (stdio).
 
+Run `make setup` first — it creates `.venv` with the `mcp` dependency. Use that
+interpreter (not a bare `python3`, which won't have `mcp` installed):
+
 ```bash
 # Claude Code (run from the repo root)
-claude mcp add damascus -- python3 -m damascus_mcp
+claude mcp add damascus -- .venv/bin/python -m damascus_mcp
 ```
 
-Claude Desktop (`claude_desktop_config.json`):
+Claude Desktop (`claude_desktop_config.json`) — use the absolute venv path:
 
 ```json
 {
   "mcpServers": {
     "damascus": {
-      "command": "python3",
+      "command": "/path/to/damascus/.venv/bin/python",
       "args": ["-m", "damascus_mcp"],
       "cwd": "/path/to/damascus"
     }

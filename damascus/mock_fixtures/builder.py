@@ -6,10 +6,17 @@ text of either ``mock/golden.py`` or ``mock/naive.py``, wrapped in a
 exactly as it would be in real mode.
 
 Selection rule (see tasks/TASK_FORMAT.md):
-    - if fixture.json's ``hint_keyword`` appears in the current AGENTS.md text
+    - if any of fixture.json's ``regresses_on`` keywords appears in AGENTS.md
+        -> return naive.py   (an over-general rule made the model regress here)
+    - else if fixture.json's ``hint_keyword`` appears in the current AGENTS.md
         -> return golden.py  (a correct solution)
     - otherwise
         -> return naive.py   (a plausible-but-wrong solution)
+
+The ``regresses_on`` branch is what lets mock mode exercise the eval gate's
+*reject/revert* path offline: a rule the improver adds to fix one task can
+push these tasks back to their naive (failing) solution, lowering the overall
+pass rate so the gate reverts it. See tasks/TASK_FORMAT.md.
 """
 
 from __future__ import annotations
@@ -32,14 +39,20 @@ def select_mock_source(task_dir: str, agents_md: str) -> str:
     """
     fixture_path = os.path.join(task_dir, "mock", "fixture.json")
     hint_keyword: Optional[str] = None
+    regresses_on: list = []
     if os.path.isfile(fixture_path):
         try:
             fixture = json.loads(_read(fixture_path))
             hint_keyword = fixture.get("hint_keyword")
+            regresses_on = fixture.get("regresses_on", []) or []
         except (ValueError, OSError):
             hint_keyword = None
+            regresses_on = []
 
-    use_golden = bool(hint_keyword) and hint_keyword in (agents_md or "")
+    text = agents_md or ""
+    # An over-general rule the improver added regresses this task -> naive.
+    regressed = any(bool(kw) and kw in text for kw in regresses_on)
+    use_golden = (not regressed) and bool(hint_keyword) and hint_keyword in text
     fname = "golden.py" if use_golden else "naive.py"
     return _read(os.path.join(task_dir, "mock", fname))
 

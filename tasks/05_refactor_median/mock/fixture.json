@@ -1,4 +1,5 @@
 {
   "hint_keyword": "even-length-average",
-  "gotcha": "even-length median averages the two middle values"
+  "gotcha": "even-length median averages the two middle values",
+  "regresses_on": ["coerce-all-inputs"]
 }

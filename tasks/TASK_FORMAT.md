@@ -49,13 +49,15 @@ the runner's code-extraction path is still exercised offline.
 ```json
 {
   "hint_keyword": "empty-input",
-  "gotcha": "must return 0 for an empty string, not raise"
+  "gotcha": "must return 0 for an empty string, not raise",
+  "regresses_on": ["over-general-rule-keyword"]
 }
 ```
 
 Selection rule (implemented in `damascus/mock_fixtures/`):
 
-- if `hint_keyword` appears in the current `AGENTS.md` text  → return `golden.py`
+- if any `regresses_on` keyword appears in `AGENTS.md`       → return `naive.py`
+- else if `hint_keyword` appears in the current `AGENTS.md`  → return `golden.py`
 - otherwise                                                  → return `naive.py`
 
 The mock improver (in `damascus/improver.py`, mock branch) reads the
@@ -68,3 +70,18 @@ real improver do the work.
 `hint_keyword` values must be **unique across tasks** and must be short kebab
 tokens unlikely to appear by accident (e.g. `empty-input`, `crlf-normalize`,
 `unicode-width`).
+
+### `regresses_on` — exercising the eval gate's reject path offline
+
+`regresses_on` (optional) is a list of `hint_keyword`s that, when present in
+`AGENTS.md`, push **this** task back to its naive (failing) solution — modelling
+an over-general rule with harmful side effects. It lets mock mode reproduce a
+**rejected & reverted** cycle, not just a monotonic climb.
+
+In this benchmark, `08_chunk_list`'s rule is the deliberately over-general
+`coerce-all-inputs`, and `01/03/04/05` declare `regresses_on: ["coerce-all-inputs"]`.
+Running `make mock-loop` (3 cycles) therefore shows one **accept** (0.33→0.67)
+followed by one **reject/revert** (0.67→0.60, reverted) — the eval gate catching
+a bad rule, offline. (With more cycles the naive improver keeps re-proposing the
+same over-general rule and the gate keeps reverting it; that is expected — the
+mock improver has no memory of past rejections.)

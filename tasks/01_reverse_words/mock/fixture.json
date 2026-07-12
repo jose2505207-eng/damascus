@@ -1,4 +1,5 @@
 {
   "hint_keyword": "collapse-whitespace",
-  "gotcha": "runs of whitespace must collapse; split() not split(' ')"
+  "gotcha": "runs of whitespace must collapse; split() not split(' ')",
+  "regresses_on": ["coerce-all-inputs"]
 }

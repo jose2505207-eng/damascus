@@ -148,7 +148,7 @@ def test_sandbox_broken_import_counts_as_error(tmp_path):
 # --------------------------------------------------------------------------- #
 
 
-def _make_task(root, task_id, hint_keyword="empty-input"):
+def _make_task(root, task_id, hint_keyword="empty-input", regresses_on=None):
     """Create a minimal but valid task directory under ``root``."""
     tdir = os.path.join(root, task_id)
     for sub in ("stub", "tests", "mock"):
@@ -173,8 +173,11 @@ def _make_task(root, task_id, hint_keyword="empty-input"):
     with open(os.path.join(tdir, "mock", "naive.py"), "w") as fh:
         fh.write("def add(a, b):\n    return a - b\n")
 
+    fixture = {"hint_keyword": hint_keyword, "gotcha": "sum not diff"}
+    if regresses_on:
+        fixture["regresses_on"] = regresses_on
     with open(os.path.join(tdir, "mock", "fixture.json"), "w") as fh:
-        json.dump({"hint_keyword": hint_keyword, "gotcha": "sum not diff"}, fh)
+        json.dump(fixture, fh)
 
     return tdir
 
@@ -195,6 +198,23 @@ def test_mock_selection_golden_vs_naive(tmp_path):
     wrapped = mock_completion(tdir, "use-plus")
     assert wrapped.startswith("```python")
     assert extract_code(wrapped) == "def add(a, b):\n    return a + b"
+
+
+def test_mock_selection_regresses_on_forces_naive(tmp_path):
+    # A task whose own hint is present would normally return golden, but if an
+    # over-general rule it `regresses_on` is ALSO present, it drops to naive.
+    root = str(tmp_path / "tasks")
+    os.makedirs(root)
+    tdir = _make_task(
+        root, "01_add", hint_keyword="use-plus", regresses_on=["coerce-all-inputs"]
+    )
+
+    # hint present, poison absent -> golden
+    assert "a + b" in select_mock_source(tdir, "rules... use-plus ...")
+    # hint present AND poison present -> regressed back to naive
+    assert "a - b" in select_mock_source(tdir, "use-plus and coerce-all-inputs")
+    # poison present even without the hint -> naive
+    assert "a - b" in select_mock_source(tdir, "coerce-all-inputs only")
 
 
 def _run(tmp_path, agents_text):

@@ -16,13 +16,25 @@ AGENTS="AGENTS.md"
 TASKS="tasks/"
 OUT="runs/"
 
+# Resolve the Python interpreter. Prefer the project virtualenv created by
+# `make setup` (it has pytest/openai); honor an explicit $PYTHON override (the
+# Makefile passes one); fall back to system python3 for global installs.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -z "${PYTHON:-}" ]]; then
+  if [[ -x "$SCRIPT_DIR/.venv/bin/python" ]]; then
+    PYTHON="$SCRIPT_DIR/.venv/bin/python"
+  else
+    PYTHON="python3"
+  fi
+fi
+
 read_rate() {  # read_rate <run_dir> -> prints pass_rate float
-  python3 -c 'import sys,json; print(json.load(open(sys.argv[1]+"/summary.json"))["pass_rate"])' "$1"
+  "$PYTHON" -c 'import sys,json; print(json.load(open(sys.argv[1]+"/summary.json"))["pass_rate"])' "$1"
 }
 
 # --- cycle 0: baseline -----------------------------------------------------
 echo "[cycle 0] baseline run with seed ${AGENTS}"
-best_run="$(python3 -m damascus.runner --tasks "$TASKS" --out "$OUT" --cycle 0 | tail -1)"
+best_run="$("$PYTHON" -m damascus.runner --tasks "$TASKS" --out "$OUT" --cycle 0 | tail -1)"
 best_rate="$(read_rate "$best_run")"
 declare -a RATES=("$best_rate")
 echo "[cycle 0] run=${best_run} pass_rate=${best_rate}"
@@ -30,11 +42,11 @@ echo "[cycle 0] run=${best_run} pass_rate=${best_rate}"
 # --- cycles 1..N-1: propose / run / gate ----------------------------------
 for ((i = 1; i < N; i++)); do
   echo "[cycle ${i}] proposing AGENTS.md from best run ${best_run}"
-  python3 -m damascus.improver propose --run "$best_run" --agents "$AGENTS" >/dev/null
+  "$PYTHON" -m damascus.improver propose --run "$best_run" --agents "$AGENTS" >/dev/null
 
-  new_run="$(python3 -m damascus.runner --tasks "$TASKS" --out "$OUT" --cycle "$i" | tail -1)"
+  new_run="$("$PYTHON" -m damascus.runner --tasks "$TASKS" --out "$OUT" --cycle "$i" | tail -1)"
 
-  decision="$(python3 -m damascus.improver gate \
+  decision="$("$PYTHON" -m damascus.improver gate \
     --prev-rate "$best_rate" \
     --prev-agents "$best_run/$AGENTS" \
     --new-run "$new_run" \
