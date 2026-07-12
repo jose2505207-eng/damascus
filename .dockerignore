@@ -1,0 +1,17 @@
+# Never copy the host virtualenv into the image — it is built for the host's
+# Python/paths and would shadow the in-container venv created by `make setup`.
+.venv/
+venv/
+
+# VCS + Python caches / build artifacts
+.git/
+.gitignore
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# OS cruft and secrets
+.DS_Store
+.env
+*.key

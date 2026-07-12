@@ -8,11 +8,13 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# Install deps first so the layer caches across source edits.
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+# Create the project virtualenv that the Makefile / loop.sh expect
+# (`make mock-loop` runs .venv/bin/python). Copy only the deps manifest and the
+# Makefile first so this layer caches across source edits.
+COPY requirements.txt Makefile ./
+RUN make setup
 
-# Copy the rest of the repo.
+# Copy the rest of the repo (the host .venv is excluded via .dockerignore).
 COPY . .
 
 # Deterministic offline run: `docker run <image>` needs no GPU and no network.
