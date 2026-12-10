@@ -2,4 +2,4 @@
 # Minimal on purpose: these are the only third-party packages the code imports.
 openai>=1.40      # OpenAI-compatible client for the vLLM/Gemma endpoint
 pytest>=8         # the ONLY judge of builder output
-mcp>=1.2          # damascus_mcp/ — MCP server (FastMCP, stdio)
+mcp>=1.2,<2       # damascus_mcp/ — MCP server (FastMCP, stdio); tests use a 1.x-only helper

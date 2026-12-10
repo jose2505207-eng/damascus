@@ -2,18 +2,21 @@
 
 > Damascus steel gets stronger every time it's forged. So does this agent.
 
-**Damascus is an agent factory that gets measurably better every run — and never grades itself.**
+Damascus is a self-improving coding agent with a referee it cannot argue with. A **builder** model attempts a frozen benchmark of 15 small coding tasks. An **improver** model then reads the failures and rewrites the rules the builder works under. The loop re-runs the same tasks with the same tests, and any rule change that lowers the pass rate is reverted and logged.
 
-## What it does
+Most "self-improving" agent demos let a model judge its own work. Damascus is built so that cannot happen:
 
-A **builder** agent attempts a *frozen* benchmark of 15 small coding tasks. Each
-task is graded by one thing only: **its own pytest suite** — no LLM ever judges
-output, so there is no self-grading and nothing to talk its way past. After a
-pass, an **improver** agent reads the failing transcripts and may edit exactly
-one file: `AGENTS.md`, the rules injected into the builder's prompt. The loop
-then re-runs the *same* tasks with the *same* tests. Improvement is therefore
-**falsifiable** (only the rules changed) and **eval-gated**: any candidate that
-lowers the pass rate is reverted and the rejection is logged.
+- **pytest is the only judge.** No LLM ever grades output, so there is nothing to talk its way past.
+- **The improver can edit exactly one file,** `AGENTS.md`. The limit is enforced in code by a path guard, not just by the prompt.
+- **Improvement is falsifiable.** The tasks and tests never change, so any gain comes from the rules.
+- **Every change is gated.** A candidate that lowers the pass rate is reverted, and the rejection stays on the ledger.
+- **Results are generated, never typed.** The table below is built from the run artifacts in `runs/`.
+
+In a real run on an AMD Instinct MI300X, one accepted rule change took the builder from 14/15 to 15/15 tasks. The next proposed rule caused a regression and was rejected.
+
+![Damascus: rules in AGENTS.md feed a builder model, whose code runs in a sandbox and is judged only by pytest. An eval gate keeps or reverts each rule change, and the improver may write to exactly one file. A real run shows 14/15, then 15/15 accepted, then 14/15 rejected and reverted](docs/assets/overview.png)
+
+**Live dashboard:** [jose2505207-eng.github.io/damascus](https://jose2505207-eng.github.io/damascus/) shows every run, the per-task grid, and the ledger of accepted and rejected rule changes.
 
 ## The loop
 
@@ -54,9 +57,9 @@ docker run --rm damascus make test   # run the 60-test harness suite
 ```
 
 `docker run` needs no GPU and no network — `MOCK_MODEL=1` is baked into the
-image. (Docker was not available in the environment this repo was built in,
-so these commands follow the Dockerfile but are untested — if a build breaks,
-please open an issue.)
+image. Note: the Docker commands follow the Dockerfile but have not been run
+end to end, because Docker was not available where this repo was built. If a
+build breaks, please open an issue.
 
 ### Real mode (vLLM endpoint)
 
